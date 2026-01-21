@@ -1,13 +1,14 @@
 CREATE TABLE `users` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '用户ID，主键',
   `username` VARCHAR(50) NOT NULL COMMENT '用户名，唯一',
+  `nickname` VARCHAR(100) DEFAULT NULL COMMENT '昵称',
   `email` VARCHAR(100) NOT NULL COMMENT '邮箱地址，唯一',
   `password_hash` CHAR(60) NOT NULL COMMENT '密码哈希值（bcrypt）',
   `avatar_url` VARCHAR(500) DEFAULT NULL COMMENT '头像URL',
   `bio` TEXT COMMENT '个人简介',
+  `hide_activity` TINYINT(1) DEFAULT 0 COMMENT '是否隐藏活动状态（1=隐藏，0=显示）',
   `is_active` TINYINT(1) DEFAULT 1 COMMENT '账户是否激活（1=激活，0=禁用）',
   `is_verified` TINYINT(1) DEFAULT 0 COMMENT '邮箱是否验证',
-  `privacy_level` ENUM('public', 'private', 'friends_only') DEFAULT 'public' COMMENT '隐私级别',
   `last_login_at` DATETIME DEFAULT NULL COMMENT '最后登录时间',
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
@@ -15,8 +16,34 @@ CREATE TABLE `users` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_username` (`username`),
   UNIQUE KEY `uk_email` (`email`),
-  KEY `idx_created_at` (`created_at`)
+  KEY `idx_created_at` (`created_at`),
+  KEY `idx_login` (`username`, `is_active`),
+  KEY `idx_verification` (`email`, `is_verified`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户表';
+
+CREATE TABLE `user_actions` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '行为记录ID，主键',
+  `user_id` INT UNSIGNED NOT NULL COMMENT '用户ID',
+  `action_type` ENUM(
+    'update_book_status',      -- 更新阅读状态
+    'write_review',           -- 写书评
+    'create_book_list',       -- 创建书单
+    'rate_book',              -- 评分书籍
+    'tag_book',               -- 为书籍打标签
+  ) NOT NULL COMMENT '行为类型',
+  `target_type` ENUM('book', 'review', 'book_list', 'user', 'tag') NOT NULL COMMENT '目标类型',
+  `target_id` BIGINT UNSIGNED DEFAULT NULL COMMENT '目标ID（根据target_type确定）',
+  `action_timestamp` DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) COMMENT '行为发生时间（精确到微秒）',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '记录创建时间',
+  
+  PRIMARY KEY (`id`),
+  KEY `fk_user_actions_user` (`user_id`),
+  KEY `idx_action_type` (`action_type`),
+  KEY `idx_target` (`target_type`, `target_id`),
+  KEY `idx_action_timestamp` (`action_timestamp`),
+  KEY `idx_user_action_timestamp` (`user_id`, `action_timestamp`),
+  CONSTRAINT `fk_user_actions_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='用户行为记录表';
 
 CREATE TABLE `books` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '书籍ID，主键',
@@ -275,4 +302,17 @@ CREATE TABLE `comments` (
   CONSTRAINT `fk_comments_review` FOREIGN KEY (`review_id`) REFERENCES `reviews` (`id`) ON DELETE CASCADE,
   CONSTRAINT `fk_comments_parent` FOREIGN KEY (`parent_id`) REFERENCES `comments` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='评论表（用户对书评的评论）';
+
+-- --------------------------------------------------
+-- 密码重置表（用于忘记密码功能）
+-- --------------------------------------------------
+CREATE TABLE `password_resets` (
+  `email` VARCHAR(100) NOT NULL COMMENT '用户邮箱',
+  `token` CHAR(64) NOT NULL COMMENT '重置token',
+  `expires_at` DATETIME NOT NULL COMMENT '过期时间',
+  PRIMARY KEY (`email`),
+  KEY `idx_token` (`token`),
+  KEY `idx_expires_at` (`expires_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='密码重置表';
+
 
