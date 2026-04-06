@@ -1,0 +1,47 @@
+# Django Web Framework
+Django==4.2.7
+djangorestframework==3.14.0
+django-cors-headers==4.3.1
+
+# Database drivers
+mysqlclient==2.2.0  # For MySQL support
+
+# Cache & Queue
+redis==5.0.1
+django-redis==5.2.0  # Add django-redis for Django cache backend
+celery==5.3.4
+
+# Data processing
+numpy==1.24.3
+pandas==2.1.4
+scikit-learn==1.3.2
+
+# HTTP requests and API handling
+requests==2.31.0
+urllib3==2.1.0
+
+# Environment management
+python-decouple==3.8  # For managing environment variables
+
+# Image processing (for user avatars, book covers)
+Pillow==10.1.0
+
+# Authentication
+PyJWT==2.8.0
+cryptography==41.0.8
+
+# Testing
+pytest==7.4.3
+pytest-django==4.7.0
+factory-boy==3.3.0
+
+# Development tools
+black==23.11.0  # Code formatter
+flake8==6.1.0   # Linter
+django-debug-toolbar==4.2.0
+
+# Timezone handling
+pytz==2023.3.post1
+
+# For API documentation
+coreapi==2.3.3

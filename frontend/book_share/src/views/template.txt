@@ -1,0 +1,135 @@
+<!-- 首页内容区域 -->
+        <div class="content-area">
+          <!-- 个性化推荐书籍 -->
+          <section class="recommended-books">
+            <h2>为你推荐</h2>
+            <el-carousel height="200px" indicator-position="outside">
+              <el-carousel-item v-for="book in recommendedBooks" :key="book.id">
+                <div class="carousel-item">
+                  <img :src="book.cover_url" :alt="book.title" class="book-cover" />
+                  <div class="book-info">
+                    <h3>{{ book.title }}</h3>
+                    <p>{{ book.author && Array.isArray(book.author) ? book.author.join(', ') : book.author }}</p>
+                    <el-rate v-model="book.rating_avg" disabled show-score score-template="{value}" />
+                    <p class="recommend-reason">{{ book.recommendation_reason }}</p>
+                  </div>
+                </div>
+              </el-carousel-item>
+            </el-carousel>
+          </section>
+
+          <!-- 同频书友推荐 -->
+          <section class="similar-users">
+            <h2>同频书友</h2>
+            <div class="users-grid">
+              <div 
+                v-for="user in similarUsers" 
+                :key="user.user_id" 
+                class="user-card"
+                @click="goToUserProfile(user.user_id)"
+              >
+                <el-avatar :src="user.avatar_url" :size="60" />
+                <div class="user-details">
+                  <h4>{{ user.nickname || user.username }}</h4>
+                  <p class="similarity">相似度 {{ user.similarity_score*100 }}%</p>
+                  <div class="common-interests" v-if="user.common_tags.length > 0">
+                    <el-tag 
+                      v-for="tag in user.common_tags.slice(0, 3)" 
+                      :key="tag" 
+                      size="small" 
+                      type="warning"
+                      class="tag"
+                    >
+                      {{ tag }}
+                    </el-tag>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 动态消息流 -->
+          <section class="activity-feed">
+            <h2>最新动态</h2>
+            <el-tabs v-model="feedTab" class="feed-tabs">
+              <el-tab-pane label="全部动态" name="all"></el-tab-pane>
+              <el-tab-pane label="关注动态" name="following"></el-tab-pane>
+            </el-tabs>
+            
+            <div class="feed-list">
+              <div v-for="activity in activities" :key="activity.id" class="activity-card">
+                <div class="activity-header">
+                  <el-avatar :src="activity.user.avatar_url" :size="40" />
+                  <div class="user-info">
+                    <span class="username">{{ activity.user.nickname || activity.user.username }}</span>
+                    <span class="action">{{ getActivityActionText(activity.action_type) }}</span>
+                  </div>
+                  <span class="time">{{ formatTime(activity.timestamp) }}</span>
+                </div>
+                
+                <div class="activity-content">
+                  <div v-if="activity.target.type === 'review'" class="review-target">
+                    <h4>{{ activity.target.title || '无标题书评' }}</h4>
+                    <p>{{ activity.target.book.title }}</p>
+                    <div class="stats">
+                      <el-tag type="info" size="small">❤️ {{ activity.target.like_count }}</el-tag>
+                      <el-tag type="info" size="small">💬 {{ activity.target.comment_count }}</el-tag>
+                    </div>
+                  </div>
+                  
+                  <div v-else-if="activity.target.type === 'book_list'" class="booklist-target">
+                    <h4>{{ activity.target.title }}</h4>
+                    <p>{{ activity.target.description }}</p>
+                    <div class="stats">
+                      <el-tag type="info" size="small">📚 {{ activity.target.book_count }} 本</el-tag>
+                      <el-tag type="info" size="small">👍 {{ activity.target.like_count }} 赞</el-tag>
+                    </div>
+                  </div>
+                  
+                  <div v-else-if="activity.target.type === 'book'" class="book-target">
+                    <p>{{ activity.target.book.title }} - {{ activity.target.book.author }}</p>
+                    <div v-if="activity.target.rating" class="rating">
+                      <el-rate v-model="activity.target.rating" disabled allow-half />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div v-if="!activities" class="no-data">
+                暂无动态
+              </div>
+            </div>
+            
+            <el-pagination
+              v-model:current-page="activityPage"
+              :page-size="activityLimit"
+              :total="activityTotal"
+              layout="prev, pager, next"
+              @current-change="loadActivities"
+              class="pagination"
+            />
+          </section>
+
+          <!-- 热门书单 -->
+          <section class="popular-booklists">
+            <h2>热门书单</h2>
+            <div class="booklist-grid">
+              <div 
+                v-for="booklist in popularBookLists" 
+                :key="booklist.id" 
+                class="booklist-card"
+                @click="goToBookListDetail(booklist.id)"
+              >
+                <img :src="booklist.cover_url" :alt="booklist.title" class="booklist-cover" />
+                <div class="booklist-info">
+                  <h3>{{ booklist.title }}</h3>
+                  <p class="description">{{ booklist.description }}</p>
+                  <div class="meta">
+                    <span class="user">{{ booklist.user.username }}</span>
+                    <span class="counts">📚 {{ booklist.book_count }} | 👍 {{ booklist.like_count }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>

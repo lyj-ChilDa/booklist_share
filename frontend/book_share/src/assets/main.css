@@ -1,0 +1,10 @@
+@import './base.css';
+
+.card{
+    margin: 10px auto 0;
+    max-width: 1200px;
+    min-height: calc(100vh - 80px);
+}
+.main-box{
+    min-height: 100vh;
+}

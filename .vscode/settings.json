@@ -1,0 +1,6 @@
+{
+    "python.analysis.extraPaths": [
+        "./backend/booklist_share"
+    ],
+    "python-envs.defaultEnvManager": "ms-python.python:system"
+}
